@@ -1,0 +1,23 @@
+# python stuff
+passlib[bcrypt]
+pymongo
+python-dotenv
+
+# backend
+fastapi
+uvicorn
+jinja2
+python-multipart
+
+# observability
+logfire
+logfire[fastapi]
+
+# ai stuff
+nest-asyncio
+pydantic-ai
+groq
+pydantic-ai-slim[tavily]
+
+tavily [tvly-1N19th-41LsylOz2IcgffLzvWOsBvzWhIxHjGWWpC1QhuxvjV]
+logfire [pylf_v2_us_a0eb56bd-ee28-429f-b0b5-bb2f504a58ad_91H9hzHG4P9p8jBmV3kv2v4Gg9RkpC0mhtpFdTC0b5Qm]
