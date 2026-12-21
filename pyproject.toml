@@ -1,0 +1,20 @@
+[project]
+name = "source-code"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.168.3",
+    "groq>=1.7.0",
+    "jinja2>=3.1.6",
+    "logfire[fastapi]>=6.3.0",
+    "nest-asyncio>=1.6.0",
+    "passlib[bcrypt]>=1.9.6",
+    "pydantic-ai>=2.83.0",
+    "pydantic-ai-slim[tavily]>=2.83.0",
+    "pymongo>=4.20.3",
+    "python-dotenv>=1.2.4",
+    "python-multipart>=0.0.37",
+    "uvicorn>=0.58.0",
+]
