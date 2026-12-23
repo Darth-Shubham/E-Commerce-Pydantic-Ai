@@ -7,8 +7,9 @@ requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.168.3",
     "groq>=1.7.0",
+    "ipykernel>=7.4.0",
     "jinja2>=3.1.6",
-    "logfire[fastapi]>=6.3.0",
+    "logfire[fastapi,system-metrics]>=6.3.0",
     "nest-asyncio>=1.6.0",
     "passlib[bcrypt]>=1.9.6",
     "pydantic-ai>=2.83.0",
