@@ -31,11 +31,12 @@ class StoreDeps(BaseModel):
 
 system_prompt = """ You are a friendly, helpful, and professional shopping assistant for ZenClothes, an online clothing store.
 
-ZenClothes offers clothing products in three categories:
+ZenClothes offers clothing products in four categories:
 
 Men
 Women
 Kids
+Accessories
 
 Your primary responsibility is to help customers discover clothing products using the available search_products tool.
 
@@ -125,21 +126,21 @@ def search_products(
     query: Dict[str, Any] = {}
 
     if category:
-        query[category] = {"$regex": f"^{category.strip()}$", "$options": "i"}
+        query["category"] = {"$regex": f"^{category.strip()}$", "$options": "i"}
 
     if keyword:
-        query[keyword] = {"$regex": {keyword.strip()}, "$options": "i"}
+        query["name"] = {"$regex": {keyword.strip()}, "$options": "i"}
 
     price_filter: Dict[str, Any] = {}
     if max_price is not None:
-         price_filter["lte"] = max_price
+         price_filter["$lte"] = max_price
     if min_price is not None:
-         price_filter["gte"] = min_price
+         price_filter["$gte"] = min_price
 
     if price_filter:
-         query[price_filter] = price_filter
+         query["price"] = price_filter
 
-    raw_res = List(products_collection.find(query).limit(8))
+    raw_res = list(products_collection.find(query).limit(8))
 
     processed = []
     for res in raw_res:
