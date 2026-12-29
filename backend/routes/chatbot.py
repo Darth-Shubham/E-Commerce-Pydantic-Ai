@@ -18,7 +18,7 @@ import os
 # For pydantic AI framework
 from pydantic_ai import Agent, RunContext
 
-load_dotenv(dot_env = os.path.join(os.getcwd(), ".env"))
+load_dotenv(dotenv_path=os.path.join(os.getcwd(), ".env"))
 
 router = APIRouter(prefix="/chat", tags=["ChatBot"])
 

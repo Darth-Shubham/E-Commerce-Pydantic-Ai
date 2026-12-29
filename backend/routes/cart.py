@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException
 from ..models import CartItem
 from ..database import cart_collection
 
-router = APIRouter("/cart", tags = ["Cart"])
+router = APIRouter(prefix = "/cart", tags = ["Cart"])
 
 @router.post("/add")
 def add_to_cart(cart_item: CartItem):

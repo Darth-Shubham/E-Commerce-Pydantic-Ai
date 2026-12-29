@@ -3,7 +3,7 @@ Product management routes including addition, retrieval, updating, and deletion.
 """
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
-from ..models import Product
+from ..models import Products
 from ..database import products_collection
 import base64
 from bson import ObjectId
@@ -21,7 +21,7 @@ async def add_product(
     image: UploadFile = File(...)
 ):
     image_data = await image.read()
-    base64_image = base64.b16encode(image_data).decode("utf-8")
+    base64_image = base64.b64encode(image_data).decode("utf-8")
     content_type = image.content_type or "image/jpeg"
 
     product = {
@@ -32,7 +32,7 @@ async def add_product(
         "size": size.split(","),
         "color": color.split(","),
         "image_data": base64_image,
-        "image_content": content_type
+        "image_content_type": content_type
     }
 
     products_collection.insert_one(product)
@@ -64,20 +64,17 @@ def get_products(category: str = "", min_price: int = None, max_price: int = Non
         if "reviews" not in product:
             product["reviews"] = 0
 
-        if "image" in product and product["image"] and not isinstance(product["image"], str) is False:
-            if product["image"].startswith("http"):
-                pass
-            elif "image_data" in product and "image_content_type" in product:
-                product["image"] = (
-                    f"data:{product['image_content_type']}; base64, {product['image_data']}"
-                )
-
-        elif "image_data" in product and "image_content_type" in products:
+        if not product.get("image") and product.get("image_data"):
+            image_content_type = product.get("image_content_type") or product.get("image_content")
+            image_data = product["image_data"]
+            if product.get("image_content") and not product.get("image_content_type"):
+                image_data = base64.b64encode(base64.b16decode(image_data)).decode("utf-8")
             product["image"] = (
-                f"data:{product['image_content_type']}; base64, {product['image_data']}"
+                f"data:{image_content_type};base64,{image_data}"
             )
 
         product.pop("image_data", None)
+        product.pop("image_content", None)
         product.pop("image_content_type", None)
 
         products.append(product)
@@ -170,7 +167,7 @@ def bulk_generate_500():
 
 
 @router.post("/bulk")
-def add_multiple_products(products_list: list[Product]):
+def add_multiple_products(products_list: list[Products]):
     """
     Add multiple products at once via bulk operation.
     """
