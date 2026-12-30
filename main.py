@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from backend.routes import products, orders, cart
+from backend.routes import products, orders, cart, chatbot
 import os
 import uvicorn
 import logfire
@@ -24,7 +24,7 @@ if not os.path.exists(UPLOAD_FOLDER):
 app.include_router(products.router)
 app.include_router(orders.router)
 app.include_router(cart.router)
-# app.include_router(chatbot.router)
+app.include_router(chatbot.router)
 
 # Serve uploaded files statically
 from fastapi.staticfiles import StaticFiles

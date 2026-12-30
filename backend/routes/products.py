@@ -171,7 +171,7 @@ def add_multiple_products(products_list: list[Products]):
     """
     Add multiple products at once via bulk operation.
     """
-    product_list = [product.model_dump() if hasattr(product, "model_dump") else product.dict() for product in products_list]
+    product_list = [product.model_dump() if hasattr(product, "model_dump") else product for product in products_list]
     products_collection.insert_many(product_list)
     return {"message": "Multiple products added successfully"}
 
