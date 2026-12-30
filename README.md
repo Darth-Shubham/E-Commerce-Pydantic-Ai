@@ -1,97 +1,106 @@
-# 👕 ClothStore AI - Gen AI Powered E-Commerce
+# ClothStore AI
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
-[![Pydantic AI](https://img.shields.io/badge/Pydantic_AI-F05023?style=for-the-badge&logo=ai&logoColor=white)](https://pydantic.dev/)
+ClothStore AI is a clothing-store demo with a vanilla JavaScript storefront, a
+FastAPI backend, MongoDB persistence, and an AI shopping assistant powered by
+Pydantic AI and Groq.
 
-Welcome to **ClothStore AI**! This project is a modern LLM-powered shopping experience. It features a sleek **Frontend** (Vanilla JS), a robust **FastAPI Backend**, a **MongoDB** database, and an intelligent **AI Shopping Assistant** powered by **Pydantic AI**.
+## Features
 
----
+- Browse products by category and price range; view product details.
+- Add products to a guest cart, place orders, and clear the cart.
+- Ask the AI assistant to search the product catalog using natural language.
+- Manage inventory from the admin page, including image uploads and bulk
+  generation of 500 demo products.
+- View interactive API documentation and optional request/agent observability
+  with Pydantic Logfire.
 
-- **📦 Dynamic Catalog**: Browse and filter clothing products by category (Men, Women, Kids) and price range.
-- **🤖 AI Shopping Assistant**: A super-smart agent powered by **Pydantic AI** (Qwen-3 32B via Groq) that understands natural language queries and finds products instantly.
-- **🛒 Smart Shopping Cart**: Add items to your cart and manage them with ease.
-- **🚀 Bulk Store Generation**: Instantly populate your database with 500+ diverse demo products for testing.
-- **📜 Simple Checkout**: Place orders using just an email identifier—no complex auth required for this demo.
-- **🔭 Deep Observability**: Integrated with **Pydantic Logfire** for real-time monitoring of both the API and the AI agent.
-- **🛠️ Admin Control**: Comprehensive endpoints for full CRUD operations on product inventory.
+## Technology
 
----
+- **Frontend:** HTML, CSS, and native JavaScript modules; no frontend build step.
+- **Backend:** FastAPI and Uvicorn.
+- **Database:** MongoDB via PyMongo.
+- **AI:** Pydantic AI using Groq's `openai/gpt-oss-20b` model.
+- **Observability:** Pydantic Logfire (enabled when a token is configured).
 
-## 🛠️ Technology Stack
+## Requirements
 
-We built this mall using the best modern materials:
+- Python 3.13 or newer for the project configuration in `pyproject.toml`.
+- A MongoDB instance and its connection URI.
+- A Groq API key to use the AI chat endpoint.
+- A Pydantic Logfire token is optional.
 
-### Frontend (The Storefront)
-- **Native Vanilla JS** (Loads the store visually instantly)
-- **CSS** (Helps make things look pretty)
+## Run locally
 
-### Backend (The Warehouse Manager)
-- **FastAPI** (Extremely fast Python worker that handles requests)
-- **MongoDB Atlas** (Flexible digital filing cabinets for data)
-- **Pydantic AI & Groq** (The smart brain of our AI Salesman)
-- **Pydantic Logfire** (The security camera monitoring everything inside)
+1. Create a `.env` file in the project root:
 
----
+   ```dotenv
+   MONGO_URI=mongodb+srv://<username>:<password>@<cluster>/<database>
+   GROQ_API_KEY=<your-groq-api-key>
+   LOGFIRE_TOKEN=<your-logfire-token>
+   ```
 
-## 📖 Complete Documentation
+   `LOGFIRE_TOKEN` may be omitted if Logfire is not needed. Keep credentials
+   private and do not commit `.env`.
 
-Want to learn how it all works? We have easy-to-read guides!
-Check the **[`docs/README.md`](./docs/README.md)** for the full table of contents, including a simple **Terminology Guide**!
+2. Create and activate a virtual environment, then install dependencies:
 
----
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
 
-## 🚀 Quick Start (Running the Store)
+   On macOS or Linux, activate with `source .venv/bin/activate`.
 
-We created a simple switch to turn on the whole mall at once:
+3. Start the application:
 
-1. **Prepare the Keys (Setup)**
-   - Create a `.env` file in the root directory.
-   - Add your `MONGO_URI`, `GROQ_API_KEY`, and `LOGFIRE_TOKEN`.
-   - Ensure **Python 3.10+** is installed.
-
-2. **Flick the Switch (Run Everything)**
    ```bash
    python main.py
    ```
-   *This starts the server and:*
-   - Launches the FastAPI backend on `http://localhost:8000`.
-   - Automatically serves the built-in frontend.
-   - Monitors performance via Logfire.
 
----
+4. Open <http://localhost:8000> for the storefront or
+   <http://localhost:8000/docs> for the interactive API documentation.
 
-## 🏗️ Manual Tool Setup
+The backend serves the frontend directly from `Frontend/`. The store does not
+require an account: each browser uses a locally stored guest identifier for
+its cart and orders. The admin page is also exposed without authentication;
+use this demo only in a trusted environment.
 
-If you prefer turning things on one by one:
+## Run with Docker
 
-### Start the Server
+The included `Dockerfile` builds the app and runs it on port 8000:
+
 ```bash
-python -m venv venv
-venv\Scripts\activate   # (Or source venv/bin/activate on Mac/Linux)
-pip install -r requirements.txt
-python main.py
+docker build -t clothstore-ai .
+docker run --env-file .env -p 8000:8000 clothstore-ai
 ```
-*(The native Frontend is gracefully embedded directly inside the python command!)*
 
----
+Configure `MONGO_URI` so it points to a MongoDB instance reachable from the
+container.
 
-FastAPI automatically generates an interactive map for all endpoints:
-- Go to **`http://localhost:8000/docs`** to test the API!
+## Main API routes
 
-Here are the primary routes:
-| What it does | Method | Door (URL) |
-| :--- | :--- | :--- |
-| Browse/List Products | `GET` | `/products` |
-| Add a New Product | `POST` | `/products` |
-| Bulk Generate (500 Demo Items) | `POST` | `/products/bulk-generate-500` |
-| Add item to Cart | `POST` | `/cart/add` |
-| Get User's Cart | `GET` | `/cart/{email}` |
-| Place New Order | `POST` | `/orders` |
-| Talk to AI Assistant | `POST` | `/chat` |
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/products` | List products; optionally filter with `category`, `min_price`, and `max_price`. |
+| `POST` | `/products` | Create a product with multipart form fields and an image upload. |
+| `PUT` | `/products/{id}` | Update product fields (multipart form data). |
+| `DELETE` | `/products/{id}` | Delete one product. |
+| `DELETE` | `/products` | Delete all products. |
+| `POST` | `/products/bulk-generate-500` | Insert 500 demo clothing products. |
+| `POST` | `/cart/add` | Add an item to a guest cart. |
+| `GET` | `/cart/{user_email}` | Retrieve a guest cart. |
+| `DELETE` | `/cart/delete/{user_email}/{product_name}` | Remove matching item(s) from a cart. |
+| `DELETE` | `/cart/clear/{user_email}` | Clear a guest cart. |
+| `POST` | `/orders` | Place an order. |
+| `POST` | `/chat` | Send a chat message; returns text or matching catalog products. |
 
----
+The catalog endpoints and admin operations do not require authentication.
+`POST /products` expects `name`, `description`, `price`, and `category`, plus
+an image file; `size` and `color` have defaults. Chat requests use JSON such
+as `{"message": "Show me men's shirts under 2000"}`.
 
-## 📝 License
+## Documentation
 
-Distributed under the **MIT License**. Have fun building!
+See the [documentation index](./docs/README.md) for the architecture and
+backend, frontend, database, model, and deployment guides.

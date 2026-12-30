@@ -13,6 +13,7 @@ myenv/
 venv/
 ENV/
 env/
+.venv/
 
 # Environment variables
 .env
